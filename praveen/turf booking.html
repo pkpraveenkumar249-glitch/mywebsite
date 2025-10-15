@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Turf Booking</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 60px auto;
+      padding: 30px;
+      border-radius: 16px;
+      border: 2px solid #2ecc71;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      background-color: white;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-top: 18px;
+      font-weight: 600;
+      color: #2f3542;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+      background-color: #fdfdfd;
+    }
+
+    .time-range {
+      display: flex;
+      gap: 10px;
+    }
+
+    .time-range input {
+      flex: 1;
+    }
+
+    button {
+      margin-top: 30px;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      background: #27ae60;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: #1e8449;
+    }
+
+    .footer {
+      margin-top: 30px;
+      text-align: center;
+      color: #333;
+      font-size: 14px;
+    }
+
+    .success {
+      background-color: #d4edda;
+      color: #155724;
+      padding: 10px;
+      margin-top: 15px;
+      border: 1px solid #c3e6cb;
+      border-radius: 5px;
+      text-align: center;
+      display: none;
+    }
+
+    .error {
+      background-color: #f8d7da;
+      color: #721c24;
+      padding: 10px;
+      margin-top: 15px;
+      border: 1px solid #f5c6cb;
+      border-radius: 5px;
+      text-align: center;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Turf Booking</h1>
+
+    <form id="bookingForm">
+      <label for="name">Your Name</label>
+      <input type="text" id="name" name="name" placeholder="Enter your name" required />
+
+      <label for="email">Gmail ID</label>
+      <input type="email" id="email" name="email" placeholder="Enter your Gmail ID" required pattern=".+@gmail\.com" />
+
+      <label for="date">Booking Date</label>
+      <input type="date" id="date" name="date" required />
+
+      <label>Time Range</label>
+      <div class="time-range">
+        <input type="time" id="fromTime" name="fromTime" required />
+        <input type="time" id="toTime" name="toTime" required />
+      </div>
+
+      <label for="sport">Sport Name</label>
+      <select id="sport" name="sport" required>
+        <option value="">-- Choose Sport --</option>
+        <option value="Football">Football</option>
+        <option value="Cricket">Cricket</option>
+        <option value="Hockey">Hockey</option>
+        <option value="Badminton">Badminton</option>
+      </select>
+
+      <label for="phone">Phone Number</label>
+      <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required pattern="[0-9]{10}" />
+
+      <button type="submit">Book Now</button>
+
+      <div class="success" id="successMsg">Booking submitted successfully!</div>
+      <div class="error" id="errorMsg">Something went wrong. Please try again.</div>
+    </form>
+
+    <div class="footer">
+      © 2025 Turf Booking. All rights reserved.
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const date = document.getElementById('date').value;
+      const fromTime = document.getElementById('fromTime').value;
+      const toTime = document.getElementById('toTime').value;
+      const sport = document.getElementById('sport').value;
+      const phone = document.getElementById('phone').value;
+
+      const payload = {
+        name,
+        email,
+        date,
+        fromTime,
+        toTime,
+        sport,
+        phone
+      };
+
+      const webhookUrl = 'https://robotix.app.n8n.cloud/webhook/turfbooking';
+
+      fetch(webhookUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'success') {
+          document.getElementById('successMsg').textContent = data.message || 'Booking submitted successfully!';
+          document.getElementById('successMsg').style.display = 'block';
+          document.getElementById('errorMsg').style.display = 'none';
+          document.getElementById('bookingForm').reset();
+        } else {
+          document.getElementById('errorMsg').textContent = data.message || 'Something went wrong. Please try again.';
+          document.getElementById('errorMsg').style.display = 'block';
+          document.getElementById('successMsg').style.display = 'none';
+        }
+      })
+      .catch(err => {
+        console.error("Fetch error:", err);
+        document.getElementById('successMsg').style.display = 'none';
+        document.getElementById('errorMsg').textContent = 'Network error. Please try again.';
+        document.getElementById('errorMsg').style.display = 'block';
+      });
+    });
+  </script>
+</body>
+</html>
